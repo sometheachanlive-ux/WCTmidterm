@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title> Com-burger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; }
+  body, html { height: 100%; margin: 0; }
+  body { font-family: 'Barlow', sans-serif; background: #1a1a1a; color: #f0ece4; }
+  h1,h2,h3,h4,h5,h6,
+  .display { font-family: 'Black Han Sans', sans-serif; letter-spacing: 0.02em; }
+
+  /* ── Colour code ── */
+  :root {
+    --amber:   #edd413dd;
+    --ember:   #D4581A;
+    --charcoal:#1a1a1a;
+    --smoke:   #2b2b2b;
+    --ash:     #3d3d3d;
+    --cream:   #f0ece4;
+    --muted:   #a09a90;
+  }
+
+  /* ── Navbar ── */
+  .navbar {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(26,26,26,0.96);
+    border-bottom: 2px solid var(--amber);
+    display: flex; align-items: center;
+    padding: 0 32px; height: 60px;
+  }
+  .navbar .logo {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 22px; color: var(--amber);
+    text-decoration: none; margin-right: auto;
+    letter-spacing: 0.05em;
+  }
+  .navbar a:not(.logo) {
+    color: var(--cream); text-decoration: none;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 0 18px; line-height: 60px;
+    transition: color .2s;
+  }
+  .navbar a:not(.logo):hover { color: var(--amber); }
+
+
+  /* ── Section wrapper ── */
+  .section { padding: 80px 20px; }
+  .section-inner { max-width: 860px; margin: 0 auto; }
+  .section-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(48px, 8vw, 80px);
+    margin: 0 0 56px;
+    text-align: center;
+    color: var(--cream);
+  }
+
+  /* ── Menu section ── */
+  .menu-section { background: var(--smoke); }
+
+  /* Tab bar */
+  .tab-bar {
+    display: flex; border-bottom: 2px solid var(--ash);
+    margin-bottom: 40px; gap: 4px;
+  }
+  .tab-btn {
+    flex: 1; background: none; border: none;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 18px; letter-spacing: 0.08em;
+    color: var(--muted); cursor: pointer;
+    padding: 16px 8px;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: color .2s, border-color .2s;
+    text-transform: uppercase;
+  }
+  .tab-btn.active, .tab-btn:hover { color: var(--amber); border-bottom-color: var(--amber); }
+
+  /* Menu panels */
+  .menu-panel { display: none; }
+  .menu-panel.active { display: block; }
+
+  /* Menu item rows */
+  .menu-item {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 22px 0; border-bottom: 1px solid var(--ash);
+  }
+  .menu-item:last-child { border-bottom: none; }
+  .item-left { flex: 1; padding-right: 20px; }
+  .item-name {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 24px; color: var(--cream);
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 4px;
+  }
+  .badge {
+    font-family: 'Barlow', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 3px 9px;
+  }
+  .badge-hot   { background: var(--ember); color: #fff; }
+  .badge-new   { background: var(--amber); color: var(--charcoal); }
+  .badge-pop   { background: var(--ash);   color: var(--muted); border: 1px solid var(--muted); }
+  .item-desc { font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .item-price {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 22px; color: var(--amber);
+    white-space: nowrap;
+  }
+
+  /* ── About section ── */
+  .about-section { background: var(--charcoal); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 56px; align-items: start;
+  }
+  .about-text p {
+    font-size: 16px; line-height: 1.8; color: var(--muted); margin-bottom: 20px;
+  }
+  .about-text p strong { color: var(--cream); }
+  .hours-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4px 20px; margin-top: 32px;
+  }
+  .hours-grid p { font-size: 15px; color: var(--muted); margin: 6px 0; }
+  .hours-grid p strong { color: var(--cream); display: block; }
+  .about-visual {
+    background: var(--smoke);
+    padding: 36px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  .stat-block { border-left: 3px solid var(--amber); padding-left: 18px; }
+  .stat-num {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 52px; color: var(--amber); line-height: 1;
+  }
+  .stat-label { font-size: 13px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* ── Contact section ── */
+  .contact-section { background: var(--smoke); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .contact-info p { font-size: 16px; color: var(--muted); line-height: 1.8; margin-bottom: 12px; }
+  .contact-info strong { color: var(--cream); }
+  .contact-form { display: flex; flex-direction: column; gap: 14px; }
+  .contact-form input, .contact-form textarea, .contact-form select {
+    background: var(--ash); border: 1px solid #555; color: var(--cream);
+    padding: 14px 18px; font-family: 'Barlow', sans-serif; font-size: 15px;
+    outline: none; transition: border-color .2s;
+    appearance: none; -webkit-appearance: none;
+  }
+  .contact-form input::placeholder, .contact-form textarea::placeholder { color: var(--muted); }
+  .contact-form input:focus, .contact-form textarea:focus { border-color: var(--amber); }
+  .contact-form textarea { resize: vertical; min-height: 100px; }
+  .submit-btn {
+    background: var(--amber); color: var(--charcoal);
+    border: none; padding: 16px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 18px; letter-spacing: 0.08em;
+    cursor: pointer; transition: background .2s;
+    text-transform: uppercase;
+  }
+  .submit-btn:hover { background: var(--ember); color: #fff; }
+
+  /* ── Map strip ── */
+  .map-strip {
+    height: 260px;
+    background: var(--ash);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 18px; color: var(--muted); letter-spacing: 0.1em;
+  }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--charcoal);
+    border-top: 2px solid var(--ash);
+    text-align: center; padding: 32px 20px;
+    font-size: 13px; color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  footer a { color: var(--amber); text-decoration: none; }
+
+  /* ── Responsive ── */
+  @media (max-width: 680px) {
+    .navbar a:not(.logo) { display: none; }
+    .about-grid, .contact-grid { grid-template-columns: 1fr; }
+    .about-visual { display: none; }
+  }
+
+  .menu { display: none; } /* kept for JS compatibility */
+</style>
+</head>
+<body>
+
+<!-- ─── NAVBAR ─── -->
+<nav class="navbar">
+  <a href="#menu" class="logo">Com-Burger</a>
+  <a href="#menu">Menu</a>
+  <a href="#about">About</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<!-- ─── MENU ─── -->
+<section class="section menu-section" id="menu">
+  <div class="section-inner">
+    <h2 class="section-title">THE MENU</h2>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="openMenu(event,'Burgers')">Burgers</button>
+      <button class="tab-btn"        onclick="openMenu(event,'Sides')">Sides</button>
+      <button class="tab-btn"        onclick="openMenu(event,'Drinks')">Drinks</button>
+    </div>
+
+    <!-- Burgers Panel -->
+    <div id="Burgers" class="menu-panel active">
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Classic</div>
+          <p class="item-desc">Beef patty, Slices of cheese, lettuce, Tomato, Onion, Pickles, Mayonnaise, Mustard</p>
+          <img src="images/Main/CB.jpg" alt="Classic Burger" style="width: 100%; max-width: 300px; margin-top: 12px; border-radius: 8px;">
+        </div>
+        <div class="item-price">$5.00</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Chicken sandwich <span class="badge badge-pop">Popular</span></div>
+          <p class="item-desc">Fried chicken , Cheddar, Ranch, Caramelised onion, Buffolo sauce , Brioche bun</p>
+          <img src="images/Main/CB.jpg" alt="Chicken sandwich" style="width: 100%; max-width: 300px; margin-top: 12px; border-radius: 8px;">
+        </div>
+        <div class="item-price">$6.00</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Pineapple burger </div>
+          <p class="item-desc"> Roasted pineapple, Pork patty, Barbeque sauce, Grilled onion</p>
+          <img src="images/Main/CB.jpg" alt="Pineapple burger" style="width: 100%; max-width: 300px; margin-top: 12px; border-radius: 8px;">
+        </div>
+        <div class="item-price">$5.50</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Nashville hot chicken <span class="badge badge-hot">Spicy</span></div>
+          <p class="item-desc">Spicy fried chicken, ghost chilli sauce, jalapeños, crispy onions, hot sauce</p> 
+          <img src="images/Main/CB.jpg" alt="Nashville hot chicken" style="width: 100%; max-width: 300px; margin-top: 12px; border-radius: 8px;">
+        </div>
+        <div class="item-price">$6.70</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Meat load <span class="badge badge-new">New</span></div>
+          <p class="item-desc">bacon,beef patty , pork patty, slice cheese, fried chicken,tomato</p>
+          <img src="images/Main/CB.jpg" alt="Meat load" style="width: 100%; max-width: 300px; margin-top: 12px; border-radius: 8px;">
+        </div>
+        <div class="item-price">$8.50</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Barbeque bacon Burger <span class="badge badge-new">New</span></div>
+          <p class="item-desc">Pork patty, pull pork , bacon, brioche bun</p>
+          <img src="images/Main/CB.jpg" alt="Barbeque Burger" style="width: 100%; max-width: 300px; margin-top: 12px; border-radius: 8px;">
+        </div>
+        <div class="item-price">$7.50</div>
+      </div>
+
+    </div>
+
+    <!-- Sides Panel -->
+    <div id="Sides" class="menu-panel">
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Loaded Fries <span class="badge badge-pop">Popular</span></div>
+          <p class="item-desc">french fries,  seasoning, ground beef, onion, cheese</p>
+        </div>
+        <div class="item-price">$4.50</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Chicken balls</div>
+          <p class="item-desc">Skin-on fries, cheese sauce, crispy bacon bits, chives</p>
+        </div>
+        <div class="item-price">$8.50</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Onion Rings</div>
+          <p class="item-desc">Beer-battered thick-cut onion rings, ranch dip</p>
+        </div>
+        <div class="item-price">$7.00</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">cheese sticks</div>
+          <p class="item-desc">Red cabbage, carrot, apple, dill, apple cider vinaigrette</p>
+        </div>
+        <div class="item-price">$5.00</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">classic french fries <span class="badge badge-new">New</span></div>
+          <p class="item-desc">Crispy fried mac &amp; cheese nuggets, sriracha dipping sauce</p>
+        </div>
+        <div class="item-price">$9.00</div>
+      </div>
+
+    </div>
+
+    <!-- Drinks Panel -->
+    <div id="Drinks" class="menu-panel">
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Milk Shake</div>
+          <p class="item-desc">Vanilla, chocolate, or strawberry — made with real ice cream</p>
+        </div>
+        <div class="item-price">$8.00</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name"> Lemonade </div>
+        <div class="item-price">$6.50</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Craft Sodas</div>
+          <p class="item-desc">Ask your server for today's rotating selection</p>
+        </div>
+        <div class="item-price">$4.50</div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-left">
+          <div class="item-name">Craft Beer</div>
+          <p class="item-desc">Local draught and bottle selection — ask at the counter</p>
+        </div>
+        <div class="item-price">$7.00</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── ABOUT ─── -->
+<section class="section about-section" id="about">
+  <div class="section-inner">
+    <h2 class="section-title">About</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p><strong>Smash &amp; Stack</strong> started in 2019 when two line cooks — fed up with overpriced, underflavoured burgers — set up a griddle in a car park and started selling. The queue didn't stop.</p>
+        <p>We smash every patty directly onto a screaming-hot flat-top to maximise the Maillard crust. The buns are baked fresh six days a week. The sauces are made in-house. Nothing is frozen.</p>
+        <p><strong>The team?</strong> Still those two cooks, plus fourteen more people who care as much as they do.</p>
+        <div class="hours-grid">
+          <p><strong>Mon – Thu</strong>11:00 – 22:00</p>
+          <p><strong>Friday</strong>11:00 – 23:00</p>
+          <p><strong>Saturday</strong>10:00 – 23:00</p>
+          <p><strong>Sunday</strong>10:00 – 21:00</p>
+        </div>
+      </div>
+      <div class="about-visual">
+        <div class="stat-block">
+          <div class="stat-num">350+</div>
+          <div class="stat-label">Patties smashed each day</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num">6</div>
+          <div class="stat-label">Days a week, fresh-baked buns</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num">0</div>
+          <div class="stat-label">Frozen ingredients, ever</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MAP STRIP ─── -->
+<div class="map-strip" id="myMap">
+  📍 &nbsp; 42 GRIDDLE LANE · YOUR CITY
+</div>
+
+<!-- ─── CONTACT ─── -->
+<section class="section contact-section" id="contact">
+  <div class="section-inner">
+    <h2 class="section-title">Contact</h2>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <p><strong>Address</strong><br>42 Griddle Lane, Your City</p>
+        <p><strong>Phone</strong><br>+1 (555) 234-5678</p>
+        <p><strong>Email</strong><br>hello@smashandstack.com</p>
+        <p>We offer full-service catering for private events, corporate lunches, and festivals. Tell us what you need and we'll make it happen.</p>
+      </div>
+      <div>
+        <form class="contact-form" action="/action_page.php" target="_blank">
+          <input type="text"          placeholder="Your name"         required name="Name">
+          <input type="number"        placeholder="Party size"        required name="People" min="1">
+          <input type="datetime-local" required name="date"           value="2025-01-01T19:00">
+          <textarea placeholder="Message or special requirements" name="Message"></textarea>
+          <button class="submit-btn"  type="submit">Reserve a Table</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <p>© 2023 com-bruger · Built with <a href="https://www.w3schools.com/w3css/default.asp" target="_blank">W3.CSS</a></p>
+</footer>
+
+<script>
+  // Tab switching (matches original pattern)
+  function openMenu(evt, panelName) {
+    // Hide all panels
+    document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+    // Deactivate all tabs
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    // Show selected
+    document.getElementById(panelName).classList.add('active');
+    evt.currentTarget.classList.add('active');
+  }
+</script>
+</body>
+</html>
